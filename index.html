@@ -1,0 +1,1388 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حتة سكر 😗 | رفيقك الصحي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root{
+  --primary:#159b83;
+  --primary-dark:#087b69;
+  --mint:#e5f6f1;
+  --cyan:#e6f5f7;
+  --bg:#f5f8f7;
+  --surface:#ffffff;
+  --text:#193b38;
+  --muted:#718783;
+  --border:#e5eeeb;
+  --shadow:0 12px 35px rgba(24,75,65,.07);
+  --danger:#dc5555;
+  --success:#138768;
+}
+[data-theme="dark"]{
+  --bg:#101d1b;
+  --surface:#192a27;
+  --text:#edf8f4;
+  --muted:#a1b7b0;
+  --border:#2b403b;
+  --mint:#203d36;
+  --cyan:#20383b;
+  --shadow:0 12px 35px rgba(0,0,0,.2);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Tajawal',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  transition:.25s;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.container{width:min(1160px,92%);margin:auto}
+
+/* Header */
+header{padding:22px 0}
+.navbar{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-logo{
+  width:49px;height:49px;border-radius:16px;
+  display:grid;place-items:center;color:white;font-size:23px;
+  background:linear-gradient(135deg,#20b99a,#087b69);
+  box-shadow:0 8px 20px #159b8330
+}
+.brand h1{font-size:25px;font-weight:900}
+.brand p{font-size:12px;color:var(--muted);margin-top:2px}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{
+  width:43px;height:43px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);
+  border-radius:14px;font-size:17px
+}
+
+/* Hero */
+.hero{
+  display:grid;grid-template-columns:1.1fr .9fr;
+  align-items:center;gap:25px;
+  background:linear-gradient(120deg,#e2f5ee,#e8f5f6);
+  border-radius:28px;padding:38px;margin:12px 0 28px;
+  overflow:hidden;position:relative
+}
+[data-theme="dark"] .hero{background:linear-gradient(120deg,#203e35,#20383b)}
+.hero-content{position:relative;z-index:1}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:#ffffffb8;color:#087b69;
+  border-radius:30px;padding:8px 14px;
+  font-size:13px;font-weight:800;margin-bottom:17px
+}
+.hero h2{font-size:clamp(29px,4vw,43px);line-height:1.35;font-weight:900;margin-bottom:12px}
+.hero h2 span{color:var(--primary)}
+.hero p{font-size:16px;line-height:1.9;color:#58736d;max-width:540px}
+[data-theme="dark"] .hero p{color:var(--muted)}
+.hero-image{height:235px;display:flex;justify-content:center;align-items:center}
+.hero-image img{
+  width:100%;height:100%;object-fit:cover;
+  border-radius:22px;box-shadow:0 15px 35px #164c3c25
+}
+
+/* Quick information */
+.section-heading{display:flex;justify-content:space-between;align-items:center;margin:28px 0 15px}
+.section-heading h3{font-size:21px;font-weight:900}
+.section-heading p{font-size:13px;color:var(--muted)}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.quick-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:19px;padding:19px;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:14px
+}
+.quick-icon{
+  width:48px;height:48px;border-radius:15px;
+  display:grid;place-items:center;font-size:20px
+}
+.q-green{background:var(--mint);color:var(--primary)}
+.q-blue{background:var(--cyan);color:#268d9c}
+.q-purple{background:#f0ebff;color:#8063c9}
+.quick-card strong{font-size:15px;display:block}
+.quick-card small{font-size:12px;color:var(--muted)}
+
+/* Main layout */
+.main-grid{display:grid;grid-template-columns:1fr 300px;gap:22px;margin-top:28px}
+.panel-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:23px;padding:25px;box-shadow:var(--shadow)
+}
+.tabs{
+  display:flex;gap:8px;padding:6px;background:var(--bg);
+  border:1px solid var(--border);border-radius:15px;margin-bottom:25px
+}
+.tab{
+  flex:1;border:0;background:transparent;color:var(--muted);
+  border-radius:11px;padding:13px 8px;font-weight:800;font-size:14px
+}
+.tab.active{background:var(--surface);color:var(--primary);box-shadow:0 3px 12px #173c3510}
+.tab-pane{display:none}
+.tab-pane.active{display:block;animation:appear .3s ease}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.form-title{font-size:23px;font-weight:900;margin-bottom:6px}
+.form-subtitle{font-size:14px;color:var(--muted);margin-bottom:23px;line-height:1.8}
+.field{margin-bottom:17px}
+.field label{display:block;font-size:14px;font-weight:800;margin-bottom:8px}
+.field input,.field select{
+  width:100%;height:49px;padding:0 14px;
+  border:1px solid var(--border);border-radius:12px;
+  outline:none;background:var(--bg);color:var(--text)
+}
+.field input:focus,.field select:focus{
+  border-color:var(--primary);box-shadow:0 0 0 3px #159b8318
+}
+.field input::placeholder{color:#a3b5b0}
+
+.primary-btn,.secondary-btn{
+  width:100%;border:0;border-radius:13px;
+  min-height:50px;padding:12px 16px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;gap:9px
+}
+.primary-btn{
+  color:white;background:linear-gradient(120deg,#20b99a,#087b69);
+  box-shadow:0 8px 18px #159b8325
+}
+.primary-btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.primary-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.secondary-btn{background:var(--mint);color:var(--primary)}
+.divider{height:1px;background:var(--border);margin:23px 0}
+
+/* Food upload */
+.upload-box{
+  border:2px dashed #8acfc0;border-radius:18px;
+  background:var(--mint);padding:27px 18px;text-align:center
+}
+.upload-icon{
+  width:60px;height:60px;border-radius:20px;
+  background:var(--surface);color:var(--primary);
+  display:grid;place-items:center;font-size:25px;margin:0 auto 13px
+}
+.upload-box h4{font-size:17px;margin-bottom:6px}
+.upload-box p{font-size:13px;color:var(--muted);line-height:1.8}
+.upload-actions{display:flex;gap:10px;margin-top:17px}
+.upload-actions button{flex:1}
+.file-input{display:none}
+.preview-wrap{display:none;margin-top:16px}
+.preview-wrap img,.preview-wrap video{
+  width:100%;max-height:300px;object-fit:cover;border-radius:15px
+}
+.camera-tools{display:none;gap:10px;margin-top:12px}
+
+/* Side */
+.side-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)
+}
+.side-card img{width:100%;height:150px;object-fit:cover;border-radius:14px;margin-bottom:14px}
+.side-card h4{font-size:17px;margin-bottom:8px}
+.side-card p{font-size:13px;line-height:1.9;color:var(--muted)}
+.tip-card{
+  padding:20px;border-radius:20px;background:var(--mint);
+  color:var(--text);line-height:1.9
+}
+.tip-card strong{color:var(--primary)}
+.tip-card p{font-size:13px;margin-top:7px}
+
+/* Result */
+.result{
+  display:none;white-space:pre-line;padding:15px;
+  border-radius:13px;margin-top:17px;font-size:14px;line-height:1.9
+}
+.result.success{display:block;background:#e7f7ef;color:#087b54}
+.result.error{display:block;background:#fff0f0;color:#b83c3c}
+.result.loading{display:block;background:var(--cyan);color:var(--text)}
+[data-theme="dark"] .result.success{background:#193c30;color:#9be0bc}
+[data-theme="dark"] .result.error{background:#492626;color:#ffb0b0}
+
+/* History */
+.history{margin-top:27px}
+.history-item{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;padding:13px 14px;border:1px solid var(--border);
+  border-radius:13px;margin-top:9px;background:var(--bg);font-size:13px
+}
+.history-item small{color:var(--muted)}
+.badge{background:var(--mint);color:var(--primary);padding:5px 9px;border-radius:8px;font-weight:800}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 0}
+
+/* Login and statistics */
+.auth-card{max-width:620px;margin:24px auto}
+.auth-card .result{margin-top:14px}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+.summary-box{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:15px;text-align:center}
+.summary-box small{display:block;color:var(--muted);font-size:12px}
+.summary-box strong{display:block;font-size:25px;color:var(--primary);margin:5px 0}
+.chart-wrap{background:var(--bg);border:1px solid var(--border);border-radius:15px;padding:12px;margin:14px 0;min-height:190px}
+#glucoseChart{width:100%;max-width:100%}
+
+/* Responsive */
+@media(max-width:850px){
+  .main-grid{grid-template-columns:1fr}
+  .quick-grid{gap:10px}
+  .quick-card{padding:13px}
+  .hero{padding:25px;grid-template-columns:1fr .7fr}
+}
+@media(max-width:600px){
+  .container{width:94%}
+  .hero{grid-template-columns:1fr;padding:23px}
+  .hero-image{height:170px}
+  .quick-grid{grid-template-columns:1fr}
+  .quick-card{padding:13px 16px}
+  .panel-card{padding:17px}
+  .tab{font-size:12px;padding:12px 4px}
+  .upload-actions{flex-direction:column}
+  .brand h1{font-size:21px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div class="navbar">
+    <div class="brand">
+      <div class="brand-logo"><i class="fa-solid fa-heart-pulse"></i></div>
+      <div>
+        <h1>حتة سكر 😗</h1>
+        <p>رفيقك الصحي في كل يوم</p>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" title="تغيير المظهر">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="eyebrow"><i class="fa-solid fa-heart"></i> صحتك أولويتنا</div>
+    <h2>اهتم بصحتك،<br><span>وخلّي متابعتك أسهل</span></h2>
+    <p>تابع قراءات السكر، وسجّل وجباتك، واحتفظ بنتائجك في مكان واحد. خطوات بسيطة تساعدك تهتم بصحتك كل يوم.</p>
+  </div>
+  <div class="hero-image">
+    <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=900&q=85" alt="وجبة صحية متوازنة">
+  </div>
+</section>
+
+<div class="section-heading">
+  <div>
+    <h3>خدماتك الصحية</h3>
+    <p>كل أدوات المتابعة في مكان واحد</p>
+  </div>
+</div>
+
+<section class="quick-grid">
+  <div class="quick-card">
+    <div class="quick-icon q-green"><i class="fa-solid fa-droplet"></i></div>
+    <div><strong>قياس السكر</strong><small>سجّل قراءاتك اليومية</small></div>
+  </div>
+  <div class="quick-card">
+    <div class="quick-icon q-blue"><i class="fa-solid fa-utensils"></i></div>
+    <div><strong>متابعة الوجبات</strong><small>أرسل صورة وجبتك</small></div>
+  </div>
+  <div class="quick-card">
+    <div class="quick-icon q-purple"><i class="fa-solid fa-chart-line"></i></div>
+    <div><strong>السكر التراكمي</strong><small>سجّل نتيجة التحليل</small></div>
+  </div>
+</section>
+
+<!-- Login / Registration -->
+<section class="panel-card auth-card" id="authCard">
+  <div id="authTitle">
+    <h2 class="form-title">أهلاً بيك في حتة سكر ❤️</h2>
+    <p class="form-subtitle">سجّل دخولك لمتابعة قراءاتك وسجلك الصحي الخاص.</p>
+  </div>
+
+  <div class="field">
+    <label for="authPhone">رقم الموبايل</label>
+    <input id="authPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel">
+  </div>
+
+  <div class="field">
+    <label for="authPin">كود الدخول السري (من 4 إلى 8 أرقام)</label>
+    <input id="authPin" type="password" inputmode="numeric" maxlength="8" placeholder="اكتب كود الدخول" autocomplete="current-password">
+  </div>
+
+  <div id="registerFields" style="display:none">
+    <div class="field">
+      <label for="patientName">اسم المريض (اختياري)</label>
+      <input id="patientName" type="text" placeholder="اسم المريض">
+    </div>
+
+    <div class="field">
+      <label for="caregiverChatId">Telegram Chat ID لولي الأمر</label>
+      <input id="caregiverChatId" type="text" placeholder="يُضاف مرة واحدة عند إنشاء الحساب">
+    </div>
+
+    <p class="form-subtitle">يجب أن يبدأ ولي الأمر محادثة مع البوت على Telegram مرة واحدة قبل التسجيل.</p>
+  </div>
+
+  <button class="primary-btn" id="authSubmitBtn">
+    <i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول
+  </button>
+
+  <button class="secondary-btn" id="toggleRegisterBtn" style="margin-top:10px">
+    إنشاء حساب جديد
+  </button>
+
+  <div class="result" id="authResult" role="status" aria-live="polite"></div>
+</section>
+
+<!-- App area: shown only after login -->
+<div id="appArea" style="display:none">
+
+<div class="main-grid">
+  <main class="panel-card">
+
+    <div class="tabs">
+      <button class="tab active" data-tab="glucose"><i class="fa-solid fa-droplet"></i> قياس السكر</button>
+      <button class="tab" data-tab="food"><i class="fa-solid fa-camera"></i> الوجبات</button>
+      <button class="tab" data-tab="hba1c"><i class="fa-solid fa-flask"></i> التراكمي</button>
+    </div>
+
+    <!-- Glucose -->
+    <section class="tab-pane active" id="glucose">
+      <h2 class="form-title">تسجيل قراءة السكر</h2>
+      <p class="form-subtitle">أدخل قراءة السكر لمشاركتها مع النظام وحفظها في سجلك الخاص.</p>
+
+      <div class="field">
+        <label for="mealTimeSelect">توقيت الفحص</label>
+        <select id="mealTimeSelect">
+          <option value="صائم / قبل الفطار">صائم / قبل الفطار 🌅</option>
+          <option value="بعد الفطار بساعتين">بعد الفطار بساعتين 🍳</option>
+          <option value="قبل الغداء">قبل الغداء ☀️</option>
+          <option value="بعد الغداء بساعتين">بعد الغداء بساعتين 🍲</option>
+          <option value="قبل العشاء">قبل العشاء 🌆</option>
+          <option value="بعد العشاء بساعتين">بعد العشاء بساعتين 🌙</option>
+          <option value="قبل النوم">قبل النوم 💤</option>
+          <option value="فجر / منتصف الليل">فجر / منتصف الليل 🌌</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="glucoseInput">قراءة السكر (mg/dL)</label>
+        <input type="number" id="glucoseInput" min="20" max="600" placeholder="مثال: 120">
+      </div>
+
+      <button class="primary-btn" id="glucoseBtn">
+        <i class="fa-solid fa-paper-plane"></i> إرسال القراءة والتنبيه
+      </button>
+    </section>
+
+    <!-- Food -->
+    <section class="tab-pane" id="food">
+      <h2 class="form-title">سجّل وجبتك 🍽️</h2>
+      <p class="form-subtitle">التقط صورة للوجبة بالكاميرا المباشرة أو اختر صورة من المعرض.</p>
+
+      <div class="upload-box">
+        <div class="upload-icon"><i class="fa-solid fa-camera"></i></div>
+        <h4>أضف صورة وجبتك</h4>
+        <p>اختر صورة من جهازك أو افتح الكاميرا لالتقاط صورة جديدة.</p>
+
+        <div class="upload-actions">
+          <button class="primary-btn" id="cameraBtn"><i class="fa-solid fa-camera"></i> افتح الكاميرا</button>
+          <button class="secondary-btn" id="galleryBtn"><i class="fa-regular fa-images"></i> المعرض</button>
+        </div>
+      </div>
+
+      <input class="file-input" type="file" id="galleryInput" accept="image/*">
+      <input class="file-input" type="file" id="cameraFallback" accept="image/*" capture="environment">
+
+      <div class="preview-wrap" id="previewWrap">
+        <img id="imagePreview" alt="معاينة صورة الوجبة">
+        <video id="cameraVideo" autoplay playsinline muted style="display:none"></video>
+      </div>
+
+      <div class="camera-tools" id="cameraTools">
+        <button class="primary-btn" id="captureBtn">التقط الصورة</button>
+        <button class="secondary-btn" id="closeCamera">إغلاق الكاميرا</button>
+      </div>
+
+      <button class="secondary-btn" id="removeImage" style="display:none;margin-top:10px">إزالة الصورة</button>
+      <canvas id="captureCanvas" style="display:none"></canvas>
+
+      <button class="primary-btn" id="foodSubmitBtn" disabled style="margin-top:18px">
+        <i class="fa-solid fa-cloud-arrow-up"></i> تسجيل صورة الوجبة
+      </button>
+    </section>
+
+    <!-- HbA1c -->
+    <section class="tab-pane" id="hba1c">
+      <h2 class="form-title">متابعة السكر التراكمي</h2>
+      <p class="form-subtitle">سجّل نتيجة تحليل HbA1c لمتابعة نتائجك الطويلة المدى.</p>
+
+      <div class="field">
+        <label for="hba1cInput">نسبة السكر التراكمي (%)</label>
+        <input type="number" step="0.1" min="3" max="20" id="hba1cInput" placeholder="مثال: 6.5">
+      </div>
+
+      <button class="primary-btn" id="hba1cBtn">
+        <i class="fa-solid fa-floppy-disk"></i> تسجيل النتيجة
+      </button>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label for="averageInput">متوسط قراءات السكر (mg/dL)</label>
+        <input type="number" id="averageInput" placeholder="أدخل متوسط القراءات">
+      </div>
+
+      <button class="secondary-btn" id="estimateBtn">احسب التراكمي التقديري</button>
+    </section>
+
+    <div class="result" id="resultBox" role="status" aria-live="polite"></div>
+
+    <!-- History -->
+    <section class="history">
+      <div class="section-heading">
+        <div>
+          <h3>سجل المتابعة</h3>
+          <p>قراءاتك المحفوظة في حسابك</p>
+        </div>
+        <span class="badge" id="recordCount">0 سجلات</span>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-box">
+          <small>متوسط آخر 90 يوم</small>
+          <strong id="avg90">—</strong>
+          <small>mg/dL</small>
+        </div>
+        <div class="summary-box">
+          <small>التراكمي التقديري</small>
+          <strong id="estimated90">—</strong>
+          <small>% — ليس تحليلًا معمليًا</small>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <canvas id="glucoseChart" height="180"></canvas>
+      </div>
+
+      <div id="historyList">
+        <div class="history-item"><span>جاري تحميل السجل...</span></div>
+      </div>
+    </section>
+  </main>
+
+  <aside>
+    <div class="side-card">
+      <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=700&q=85" alt="خضروات وأطعمة صحية">
+      <h4>التغذية جزء من رحلتك</h4>
+      <p>الاهتمام بتنوع الوجبات ومتابعة القراءات يساعدك على مناقشة اختياراتك الغذائية مع مختص الرعاية الصحية.</p>
+    </div>
+
+    <div class="side-card">
+      <h4><i class="fa-solid fa-shield-heart" style="color:var(--primary)"></i> خصوصيتك مهمة</h4>
+      <p>تأكد من استخدام اتصال آمن، ولا تشارك بياناتك الصحية إلا مع الجهات التي تثق بها.</p>
+    </div>
+
+    <div class="tip-card">
+      <strong><i class="fa-solid fa-lightbulb"></i> تذكّر</strong>
+      <p>الموقع أداة لتنظيم ومتابعة البيانات، وليس بديلًا عن الطبيب أو أخصائي التغذية.</p>
+    </div>
+  </aside>
+</div>
+</div>
+
+<footer>حتة سكر 😗 © 2026 — صحتك تستاهل اهتمام ❤️</footer>
+</div>
+
+<script>
+const API_URL = "https://ijrvawhsxxvi4lcyhclnb4o4dq0flfco.lambda-url.us-east-1.on.aws/";
+const $ = id => document.getElementById(id);
+
+let selectedImage = null;
+let cameraStream = null;
+let historyItems = [];
+let authToken = sessionStorage.getItem("hattet_sokar_token") || "";
+let isRegisterMode = false;
+
+/* Results */
+
+function showResult(message,type="loading",target="resultBox"){
+  const box=$(target);
+  box.className="result "+type;
+  box.textContent=message;
+}
+
+function hideResult(target="resultBox"){
+  const box=$(target);
+  box.className="result";
+  box.textContent="";
+}
+
+/* Login and registration */
+
+function setLoggedIn(isLoggedIn){
+  $("authCard").style.display=isLoggedIn?"none":"block";
+  $("appArea").style.display=isLoggedIn?"block":"none";
+
+  if(isLoggedIn){
+    loadHistory();
+  }
+}
+
+function setAuthMode(register){
+  isRegisterMode=register;
+
+  $("registerFields").style.display=register?"block":"none";
+
+  $("authTitle").querySelector("h2").textContent=
+    register?"إنشاء حساب جديد ❤️":"أهلاً بيك في حتة سكر ❤️";
+
+  $("authTitle").querySelector("p").textContent=
+    register
+    ?"أدخل بياناتك لإنشاء حساب مستقل وحفظ قراءاتك."
+    :"سجّل دخولك لمتابعة قراءاتك وسجلك الصحي الخاص.";
+
+  $("authSubmitBtn").innerHTML=
+    register
+    ?'<i class="fa-solid fa-user-plus"></i> إنشاء الحساب'
+    :'<i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول';
+
+  $("toggleRegisterBtn").textContent=
+    register
+    ?"عندي حساب بالفعل — تسجيل الدخول"
+    :"إنشاء حساب جديد";
+
+  hideResult("authResult");
+}
+
+$("toggleRegisterBtn").addEventListener("click",()=>{
+  setAuthMode(!isRegisterMode);
+});
+
+/* API */
+
+async function apiRequest(payload,needsAuth=true){
+
+  const headers={
+    "Content-Type":"text/plain"
+  };
+
+  if(needsAuth && authToken){
+    headers["Authorization"]="Bearer "+authToken;
+  }
+
+  const response=await fetch(API_URL,{
+    method:"POST",
+    headers,
+    body:JSON.stringify(payload)
+  });
+
+  const raw=await response.text();
+
+  let data={};
+
+  try{
+    data=JSON.parse(raw);
+  }catch{}
+
+  if(!response.ok || data.success===false){
+    throw new Error(
+      data.status_msg || ("خطأ من الخادم: "+response.status)
+    );
+  }
+
+  return data;
+}
+
+/* Login button */
+
+$("authSubmitBtn").addEventListener("click",async()=>{
+
+  const phone=$("authPhone").value.trim();
+  const pin=$("authPin").value.trim();
+
+  if(!phone || !pin){
+    showResult(
+      "اكتب رقم الموبايل وكود الدخول.",
+      "error",
+      "authResult"
+    );
+    return;
+  }
+
+  const payload={
+    action:isRegisterMode?"register":"login",
+    patient_phone:phone,
+    pin:pin
+  };
+
+  if(isRegisterMode){
+
+    payload.patient_name=$("patientName").value.trim();
+
+    payload.caregiver_chat_id=
+      $("caregiverChatId").value.trim();
+
+    if(!payload.caregiver_chat_id){
+      showResult(
+        "أدخل Telegram Chat ID الخاص بولي الأمر لإنشاء الحساب.",
+        "error",
+        "authResult"
+      );
+      return;
+    }
+  }
+
+  $("authSubmitBtn").disabled=true;
+
+  showResult(
+    "جاري التحقق من البيانات...",
+    "loading",
+    "authResult"
+  );
+
+  try{
+
+    const data=await apiRequest(payload,false);
+
+    authToken=data.token;
+
+    sessionStorage.setItem(
+      "hattet_sokar_token",
+      authToken
+    );
+
+    showResult(
+      data.status_msg || "تم بنجاح.",
+      "success",
+      "authResult"
+    );
+
+    setLoggedIn(true);
+
+  }catch(error){
+
+    showResult(
+      error.message,
+      "error",
+      "authResult"
+    );
+
+  }finally{
+
+    $("authSubmitBtn").disabled=false;
+
+  }
+});
+
+/* Theme */
+
+$("themeBtn").addEventListener("click",()=>{
+
+  const dark=
+    document.body.getAttribute("data-theme")==="dark";
+
+  if(dark){
+
+    document.body.removeAttribute("data-theme");
+
+    $("themeBtn").innerHTML=
+      '<i class="fa-solid fa-moon"></i>';
+
+  }else{
+
+    document.body.setAttribute("data-theme","dark");
+
+    $("themeBtn").innerHTML=
+      '<i class="fa-solid fa-sun"></i>';
+
+  }
+
+});
+
+/* Tabs */
+
+document.querySelectorAll(".tab").forEach(tab=>{
+
+  tab.addEventListener("click",()=>{
+
+    document.querySelectorAll(".tab")
+      .forEach(x=>x.classList.remove("active"));
+
+    document.querySelectorAll(".tab-pane")
+      .forEach(x=>x.classList.remove("active"));
+
+    tab.classList.add("active");
+
+    $(tab.dataset.tab).classList.add("active");
+
+    hideResult();
+
+    if(tab.dataset.tab!=="food"){
+      stopCamera();
+    }
+
+  });
+
+});
+
+/* History */
+
+function escapeHtml(value){
+
+  return value.replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+
+}
+
+function renderHistory(items){
+
+  historyItems=items || [];
+
+  $("recordCount").textContent=
+    historyItems.length+" سجلات";
+
+  if(!historyItems.length){
+
+    $("historyList").innerHTML=
+      '<div class="history-item"><span>لا توجد بيانات مسجلة بعد</span></div>';
+
+    drawChart([]);
+
+    return;
+  }
+
+  const sorted=[...historyItems].sort(
+    (a,b)=>(b.created_at||"").localeCompare(a.created_at||"")
+  );
+
+  $("historyList").innerHTML=sorted.map(item=>{
+
+    const date=item.created_at
+      ?new Date(item.created_at).toLocaleString("ar-EG")
+      :"";
+
+    let title="سجل متابعة";
+    let value="";
+
+    if(item.record_type==="READING"){
+
+      title="قياس سكر";
+
+      value=(item.glucose_level??"—")+" mg/dL";
+
+    }else if(item.record_type==="HBA1C"){
+
+      title="السكر التراكمي";
+
+      value=(item.hba1c_level??"—")+"%";
+
+    }else if(item.record_type==="MEAL"){
+
+      title="وجبة";
+
+      value=item.description ||
+        (item.image_attached?"تم إرفاق صورة":"تم تسجيل الوجبة");
+
+    }
+
+    return `
+      <div class="history-item">
+        <div>
+          <strong>${title}</strong><br>
+          <small>${date}</small>
+        </div>
+        <span class="badge">${escapeHtml(String(value))}</span>
+      </div>
+    `;
+
+  }).join("");
+
+  drawChart(
+    sorted
+      .filter(x=>x.record_type==="READING")
+      .slice(0,20)
+      .reverse()
+  );
+
+}
+
+/* Glucose chart */
+
+function drawChart(readings){
+
+  const canvas=$("glucoseChart");
+
+  if(!canvas)return;
+
+  const ctx=canvas.getContext("2d");
+
+  const width=canvas.clientWidth||500;
+  const height=180;
+
+  const ratio=window.devicePixelRatio||1;
+
+  canvas.width=width*ratio;
+  canvas.height=height*ratio;
+
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+
+  ctx.clearRect(0,0,width,height);
+
+  if(!readings.length){
+
+    ctx.fillStyle=
+      getComputedStyle(document.body)
+      .getPropertyValue("--muted");
+
+    ctx.textAlign="center";
+    ctx.font="13px Tajawal";
+
+    ctx.fillText(
+      "سيظهر الرسم بعد تسجيل قراءات السكر",
+      width/2,
+      90
+    );
+
+    return;
+  }
+
+  const values=readings
+    .map(x=>Number(x.glucose_level))
+    .filter(Number.isFinite);
+
+  if(!values.length)return;
+
+  const min=Math.min(40,...values)-10;
+  const max=Math.max(180,...values)+10;
+
+  const pad=28;
+  const plotW=width-pad*2;
+  const plotH=height-48;
+
+  ctx.strokeStyle=
+    getComputedStyle(document.body)
+    .getPropertyValue("--border");
+
+  ctx.lineWidth=1;
+
+  [0,.5,1].forEach(f=>{
+
+    const y=12+plotH*f;
+
+    ctx.beginPath();
+    ctx.moveTo(pad,y);
+    ctx.lineTo(width-pad,y);
+    ctx.stroke();
+
+  });
+
+  ctx.strokeStyle="#159b83";
+  ctx.lineWidth=2.5;
+  ctx.beginPath();
+
+  values.forEach((v,i)=>{
+
+    const x=pad+
+      (values.length===1
+      ?plotW/2
+      :i*plotW/(values.length-1));
+
+    const y=12+(max-v)/(max-min)*plotH;
+
+    if(i===0){
+      ctx.moveTo(x,y);
+    }else{
+      ctx.lineTo(x,y);
+    }
+
+  });
+
+  ctx.stroke();
+
+  values.forEach((v,i)=>{
+
+    const x=pad+
+      (values.length===1
+      ?plotW/2
+      :i*plotW/(values.length-1));
+
+    const y=12+(max-v)/(max-min)*plotH;
+
+    ctx.fillStyle="#159b83";
+
+    ctx.beginPath();
+    ctx.arc(x,y,3.5,0,Math.PI*2);
+    ctx.fill();
+
+  });
+
+}
+
+/* Load history from DynamoDB */
+
+async function loadHistory(){
+
+  try{
+
+    const data=await apiRequest({
+      action:"history"
+    });
+
+    renderHistory(data.history||[]);
+
+    const summary=data.summary||{};
+
+    $("avg90").textContent=
+      summary.avg_90_days==null
+      ?"—"
+      :summary.avg_90_days;
+
+    $("estimated90").textContent=
+      summary.estimated_hba1c==null
+      ?"—"
+      :summary.estimated_hba1c;
+
+  }catch(error){
+
+    if(
+      String(error.message).includes("جلسة") ||
+      String(error.message).includes("تسجيل الدخول")
+    ){
+
+      logout();
+
+      return;
+    }
+
+    $("historyList").innerHTML=
+      '<div class="history-item"><span>'+
+      escapeHtml(error.message)+
+      '</span></div>';
+
+  }
+
+}
+
+/* Logout */
+
+function logout(){
+
+  authToken="";
+
+  sessionStorage.removeItem("hattet_sokar_token");
+
+  setLoggedIn(false);
+
+  setAuthMode(false);
+
+}
+
+window.addEventListener("resize",()=>{
+
+  drawChart(
+    historyItems
+      .filter(x=>x.record_type==="READING")
+      .slice(0,20)
+      .reverse()
+  );
+
+});
+
+/* Save authenticated data */
+
+async function sendAuthed(payload){
+
+  const buttons=[
+    $("glucoseBtn"),
+    $("foodSubmitBtn"),
+    $("hba1cBtn")
+  ];
+
+  buttons.forEach(b=>b.disabled=true);
+
+  showResult("جاري حفظ البيانات...","loading");
+
+  try{
+
+    const data=await apiRequest(payload,true);
+
+    let message=data.status_msg||"تم الحفظ بنجاح.";
+
+    if(data.advice){
+      message+="\n\n"+data.advice;
+    }
+
+    showResult(message,"success");
+
+    await loadHistory();
+
+    if(payload.action==="save_meal"){
+
+      selectedImage=null;
+
+      $("imagePreview").removeAttribute("src");
+
+      $("previewWrap").style.display="none";
+
+      $("removeImage").style.display="none";
+
+    }
+
+  }catch(error){
+
+    showResult(error.message,"error");
+
+  }finally{
+
+    buttons.forEach(b=>b.disabled=false);
+
+    $("foodSubmitBtn").disabled=!selectedImage;
+
+  }
+
+}
+
+/* Save glucose */
+
+$("glucoseBtn").addEventListener("click",()=>{
+
+  const glucose=Number($("glucoseInput").value);
+
+  if(
+    !Number.isFinite(glucose) ||
+    glucose<20 ||
+    glucose>600
+  ){
+
+    showResult(
+      "أدخل قراءة صحيحة بين 20 و600.",
+      "error"
+    );
+
+    return;
+  }
+
+  sendAuthed({
+
+    action:"save_reading",
+
+    glucose_level:glucose,
+
+    meal_time:$("mealTimeSelect").value
+
+  });
+
+});
+
+/* Image selection */
+
+function setImage(file){
+
+  if(!file)return;
+
+  if(!file.type.startsWith("image/")){
+
+    showResult("اختار ملف صورة صالح.","error");
+
+    return;
+  }
+
+  if(file.size>10*1024*1024){
+
+    showResult("حجم الصورة أكبر من 10 MB.","error");
+
+    return;
+  }
+
+  stopCamera();
+
+  selectedImage=file;
+
+  $("imagePreview").src=URL.createObjectURL(file);
+
+  $("imagePreview").style.display="block";
+
+  $("cameraVideo").style.display="none";
+
+  $("previewWrap").style.display="block";
+
+  $("cameraTools").style.display="none";
+
+  $("removeImage").style.display="block";
+
+  $("foodSubmitBtn").disabled=false;
+
+  hideResult();
+
+}
+
+$("galleryBtn").addEventListener("click",()=>{
+  $("galleryInput").click();
+});
+
+$("galleryInput").addEventListener("change",e=>{
+
+  if(e.target.files[0]){
+    setImage(e.target.files[0]);
+  }
+
+  e.target.value="";
+
+});
+
+$("cameraFallback").addEventListener("change",e=>{
+
+  if(e.target.files[0]){
+    setImage(e.target.files[0]);
+  }
+
+  e.target.value="";
+
+});
+
+/* Camera */
+
+$("cameraBtn").addEventListener("click",async()=>{
+
+  hideResult();
+
+  if(!navigator.mediaDevices?.getUserMedia){
+
+    $("cameraFallback").click();
+
+    return;
+  }
+
+  try{
+
+    stopCamera();
+
+    cameraStream=await navigator.mediaDevices.getUserMedia({
+
+      video:{
+        facingMode:{ideal:"environment"}
+      },
+
+      audio:false
+
+    });
+
+    $("imagePreview").style.display="none";
+
+    $("cameraVideo").srcObject=cameraStream;
+
+    $("cameraVideo").style.display="block";
+
+    $("previewWrap").style.display="block";
+
+    $("cameraTools").style.display="flex";
+
+  }catch(error){
+
+    showResult(
+      "تعذر فتح الكاميرا. استخدم اختيار صورة من الجهاز.",
+      "error"
+    );
+
+    $("cameraFallback").click();
+
+  }
+
+});
+
+$("captureBtn").addEventListener("click",()=>{
+
+  const video=$("cameraVideo");
+
+  if(!video.videoWidth){
+
+    showResult("انتظر حتى تعمل الكاميرا.","error");
+
+    return;
+  }
+
+  const canvas=$("captureCanvas");
+
+  const scale=Math.min(1,1600/video.videoWidth);
+
+  canvas.width=video.videoWidth*scale;
+
+  canvas.height=video.videoHeight*scale;
+
+  canvas.getContext("2d").drawImage(
+    video,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+
+  canvas.toBlob(blob=>{
+
+    if(blob){
+
+      setImage(
+        new File(
+          [blob],
+          "meal.jpg",
+          {type:"image/jpeg"}
+        )
+      );
+
+    }
+
+  },"image/jpeg",.88);
+
+});
+
+function stopCamera(){
+
+  if(cameraStream){
+
+    cameraStream.getTracks().forEach(track=>track.stop());
+
+    cameraStream=null;
+
+  }
+
+  if($("cameraVideo")){
+    $("cameraVideo").srcObject=null;
+  }
+
+}
+
+$("closeCamera").addEventListener("click",()=>{
+
+  stopCamera();
+
+  $("cameraTools").style.display="none";
+
+  $("previewWrap").style.display=
+    selectedImage?"block":"none";
+
+});
+
+$("removeImage").addEventListener("click",()=>{
+
+  selectedImage=null;
+
+  $("imagePreview").removeAttribute("src");
+
+  $("previewWrap").style.display="none";
+
+  $("removeImage").style.display="none";
+
+  $("foodSubmitBtn").disabled=true;
+
+  hideResult();
+
+});
+
+/* Save meal */
+
+$("foodSubmitBtn").addEventListener("click",()=>{
+
+  if(!selectedImage){
+
+    showResult("اختار صورة الوجبة أولًا.","error");
+
+    return;
+  }
+
+  /*
+    النسخة الحالية تسجل حدث الوجبة وترسل إشعارًا.
+    الصورة نفسها لا يتم رفعها أو تخزينها أو تحليلها.
+  */
+
+  sendAuthed({
+
+    action:"save_meal",
+
+    description:
+      "تم إرفاق صورة وجبة. الصورة غير محفوظة أو محللة في النسخة الحالية.",
+
+    image_attached:true
+
+  });
+
+});
+
+/* Save HbA1c */
+
+$("hba1cBtn").addEventListener("click",()=>{
+
+  const value=Number($("hba1cInput").value);
+
+  if(
+    !Number.isFinite(value) ||
+    value<3 ||
+    value>20
+  ){
+
+    showResult(
+      "أدخل نتيجة صحيحة بين 3 و20%.",
+      "error"
+    );
+
+    return;
+  }
+
+  sendAuthed({
+
+    action:"save_hba1c",
+
+    hba1c_level:value
+
+  });
+
+});
+
+/* Estimate HbA1c */
+
+$("estimateBtn").addEventListener("click",()=>{
+
+  const avg=Number($("averageInput").value);
+
+  if(!Number.isFinite(avg)||avg<=0){
+
+    showResult(
+      "أدخل متوسط قراءات صحيح.",
+      "error"
+    );
+
+    return;
+  }
+
+  const estimate=((avg+46.7)/28.7).toFixed(1);
+
+  showResult(
+    "التراكمي التقديري: "+estimate+
+    "%\nهذا تقدير حسابي تقريبي وليس نتيجة تحليل معملي.",
+    "success"
+  );
+
+});
+
+/* Initialize */
+
+window.addEventListener("beforeunload",stopCamera);
+
+setLoggedIn(!!authToken);
+
+setAuthMode(false);
+
+</script>
+</body>
+</html>
