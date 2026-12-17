@@ -9,27 +9,41 @@ import secrets
 import boto3
 import urllib.request
 import urllib.parse
+import urllib.error
+
 from decimal import Decimal
 from datetime import datetime, timezone, timedelta
 
-# =========================
-# Configuration
-# =========================
+# ==========================================
+# CONFIGURATION
+# ==========================================
 
 TABLE_NAME = os.environ.get("TABLE_NAME", "HattetSokar").strip()
 AUTH_SECRET = os.environ.get("AUTH_SECRET", "").strip()
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.environ.get(
+    "GEMINI_MODEL",
+    "gemini-2.5-flash"
+).strip()
+
+FOOD_IMAGES_BUCKET = os.environ.get(
+    "FOOD_IMAGES_BUCKET", ""
+).strip()
+
 dynamodb = boto3.resource("dynamodb")
 table = dynamodb.Table(TABLE_NAME)
+s3 = boto3.client("s3")
 
 TOKEN_DAYS = 30
 PIN_ITERATIONS = 310000
+MAX_IMAGE_BYTES = 4 * 1024 * 1024
 
 
-# =========================
-# Helpers
-# =========================
+# ==========================================
+# GENERAL HELPERS
+# ==========================================
 
 def response(status_code, data):
     return {
@@ -106,11 +120,14 @@ def verify_token(token):
             return None
 
         padded = encoded + "=" * (-len(encoded) % 4)
+
         payload = json.loads(
             base64.urlsafe_b64decode(padded)
         )
 
-        if payload["exp"] < int(datetime.now(timezone.utc).timestamp()):
+        if payload["exp"] < int(
+            datetime.now(timezone.utc).timestamp()
+        ):
             return None
 
         return payload
@@ -121,13 +138,17 @@ def verify_token(token):
 
 def get_authenticated_patient(event):
     headers = event.get("headers") or {}
-    auth = headers.get("authorization") or headers.get("Authorization") or ""
+
+    auth = (
+        headers.get("authorization")
+        or headers.get("Authorization")
+        or ""
+    )
 
     if not auth.startswith("Bearer "):
         return None
 
-    token = auth[7:].strip()
-    payload = verify_token(token)
+    payload = verify_token(auth[7:].strip())
 
     if not payload:
         return None
@@ -150,6 +171,10 @@ def get_authenticated_patient(event):
     return profile
 
 
+# ==========================================
+# TELEGRAM
+# ==========================================
+
 def send_telegram_message(chat_id, message):
     if not TELEGRAM_BOT_TOKEN or not chat_id:
         return False
@@ -168,7 +193,7 @@ def send_telegram_message(chat_id, message):
 
         req = urllib.request.Request(url, data=data)
 
-        with urllib.request.urlopen(req, timeout=8) as result:
+        with urllib.request.urlopen(req, timeout=10) as result:
             return result.status == 200
 
     except Exception as error:
@@ -176,7 +201,12 @@ def send_telegram_message(chat_id, message):
         return False
 
 
+# ==========================================
+# GLUCOSE ADVICE
+# ==========================================
+
 def glucose_advice(level):
+
     if level < 55:
         return (
             "تنبيه مهم: انخفاض شديد في السكر!\n"
@@ -212,12 +242,20 @@ def glucose_advice(level):
     ), "normal"
 
 
+# ==========================================
+# DATABASE
+# ==========================================
+
 def save_record(patient_id, record_type, data):
     timestamp = now_iso()
 
     item = {
         "pk": "PATIENT#" + patient_id,
-        "sk": record_type + "#" + timestamp + "#" + uuid.uuid4().hex,
+        "sk": (
+            record_type + "#" +
+            timestamp + "#" +
+            uuid.uuid4().hex
+        ),
         "created_at": timestamp,
         "record_type": record_type
     }
@@ -270,8 +308,6 @@ def calculate_90_day_summary(items):
         }
 
     average = sum(readings) / len(readings)
-
-    # Estimated HbA1c only, not a laboratory result.
     estimated = (average + 46.7) / 28.7
 
     return {
@@ -281,13 +317,245 @@ def calculate_90_day_summary(items):
     }
 
 
-# =========================
-# Main Lambda Handler
-# =========================
+# ==========================================
+# FOOD IMAGE ANALYSIS
+# ==========================================
+
+def analyze_food_image(image_base64, media_type):
+
+    if not GEMINI_API_KEY:
+        raise ValueError(
+            "GEMINI_API_KEY غير مضبوط في Lambda."
+        )
+
+    allowed_types = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/gif"
+    ]
+
+    if media_type not in allowed_types:
+        raise ValueError("نوع الصورة غير مدعوم.")
+
+    try:
+        image_bytes = base64.b64decode(
+            image_base64,
+            validate=True
+        )
+    except Exception:
+        raise ValueError("بيانات الصورة غير صحيحة.")
+
+    if not image_bytes:
+        raise ValueError("الصورة فارغة.")
+
+    if len(image_bytes) > MAX_IMAGE_BYTES:
+        raise ValueError(
+            "حجم الصورة كبير. حاول إرسال صورة أصغر."
+        )
+
+    image_data = base64.b64encode(
+        image_bytes
+    ).decode("utf-8")
+
+    prompt = """
+حلل صورة الطعام المرفقة.
+
+أريد النتيجة باللغة العربية، وأرجع JSON فقط دون أي نص خارجه
+وبالمفاتيح التالية:
+
+{
+  "food_name": "اسم الطعام المتوقع",
+  "description": "وصف مختصر لما يظهر في الصورة",
+  "estimated_carbs_g": 0,
+  "uncertainty_note": "مدى عدم التأكد من التقدير"
+}
+
+قواعد مهمة:
+- قدر كمية الكربوهيدرات الظاهرة في الوجبة تقديرًا تقريبيًا فقط.
+- لا تفترض وزنًا أو حجمًا غير واضح في الصورة.
+- إذا لم تستطع تحديد الطعام أو الكمية، وضح ذلك.
+- لا تعطِ أي جرعات أنسولين أو تعليمات علاجية.
+- أعد رقمًا تقريبيًا للكربوهيدرات أو null إذا تعذر التقدير.
+- لا تعتبر الصورة بديلًا عن وزن الطعام أو الملصق الغذائي.
+"""
+
+    payload = {
+        "contents": [
+            {
+                "role": "user",
+                "parts": [
+                    {
+                        "inline_data": {
+                            "mime_type": media_type,
+                            "data": image_data
+                        }
+                    },
+                    {
+                        "text": prompt
+                    }
+                ]
+            }
+        ],
+        "generationConfig": {
+            "temperature": 0.2,
+            "maxOutputTokens": 700,
+            "responseMimeType": "application/json"
+        }
+    }
+
+    endpoint = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        + urllib.parse.quote(GEMINI_MODEL, safe="")
+        + ":generateContent"
+    )
+
+    req = urllib.request.Request(
+        endpoint,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": GEMINI_API_KEY
+        },
+        method="POST"
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=45) as response:
+            api_result = json.loads(
+                response.read().decode("utf-8")
+            )
+
+    except urllib.error.HTTPError as error:
+        error_body = error.read().decode(
+            "utf-8", errors="replace"
+        )
+        print("Gemini API error:", error_body[:4000])
+        raise Exception(
+            "فشل تحليل الصورة من Gemini. راجع CloudWatch Logs."
+        )
+
+    except Exception as error:
+        print("Gemini connection error:", str(error))
+        raise Exception(
+            "تعذر الاتصال بخدمة تحليل الصور."
+        )
+
+    candidates = api_result.get("candidates") or []
+    if not candidates:
+        print("Gemini returned no candidates:", json.dumps(api_result, ensure_ascii=False)[:3000])
+        raise Exception("لم تُرجع خدمة Gemini نتيجة لتحليل الصورة.")
+
+    parts = (
+        candidates[0].get("content", {}).get("parts", [])
+    )
+    answer = "\\n".join(
+        part.get("text", "")
+        for part in parts
+        if isinstance(part, dict) and part.get("text")
+    ).strip()
+
+    if not answer:
+        print("Gemini response had no text:", json.dumps(api_result, ensure_ascii=False)[:3000])
+        raise Exception("لم تصل نتيجة تحليل الصورة.")
+
+    answer = answer.replace("```json", "").replace("```", "").strip()
+
+    start_json = answer.find("{")
+    end_json = answer.rfind("}")
+
+    if start_json == -1 or end_json == -1:
+        print("Unexpected Gemini response:", answer[:2000])
+        raise Exception("نتيجة تحليل الصورة غير مفهومة.")
+
+    try:
+        result = json.loads(answer[start_json:end_json + 1])
+    except json.JSONDecodeError as error:
+        print("Gemini JSON parsing error:", str(error), answer[:2000])
+        raise Exception("تعذر قراءة نتيجة تحليل الصورة.")
+
+    food_name = str(
+        result.get("food_name") or "وجبة غير محددة"
+    )
+
+    description = str(
+        result.get("description") or "لم يتوفر وصف واضح."
+    )
+
+    uncertainty_note = str(
+        result.get("uncertainty_note") or
+        "التقدير تقريبي وقد لا يعكس الكمية الفعلية."
+    )
+
+    carbs = result.get("estimated_carbs_g")
+
+    if carbs is not None:
+        try:
+            carbs = float(carbs)
+            if carbs < 0 or carbs > 1000:
+                carbs = None
+        except (TypeError, ValueError):
+            carbs = None
+
+    return {
+        "food_name": food_name,
+        "description": description,
+        "estimated_carbs_g": carbs,
+        "uncertainty_note": uncertainty_note
+    }, image_bytes
+
+
+# ==========================================
+# SAVE FOOD IMAGE TO PRIVATE S3
+# ==========================================
+
+def store_food_image(image_bytes, patient_id, media_type):
+
+    if not FOOD_IMAGES_BUCKET:
+        raise ValueError(
+            "FOOD_IMAGES_BUCKET غير مضبوط في Lambda."
+        )
+
+    extension_map = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp",
+        "image/gif": "gif"
+    }
+
+    extension = extension_map.get(media_type)
+
+    if not extension:
+        raise ValueError("نوع الصورة غير مدعوم.")
+
+    image_key = (
+        "patient-meals/"
+        + patient_id
+        + "/"
+        + uuid.uuid4().hex
+        + "."
+        + extension
+    )
+
+    s3.put_object(
+        Bucket=FOOD_IMAGES_BUCKET,
+        Key=image_key,
+        Body=image_bytes,
+        ContentType=media_type,
+        ServerSideEncryption="AES256"
+    )
+
+    return image_key
+
+
+# ==========================================
+# MAIN LAMBDA HANDLER
+# ==========================================
 
 def lambda_handler(event, context):
 
     try:
+
         if not AUTH_SECRET:
             return response(500, {
                 "success": False,
@@ -305,18 +573,26 @@ def lambda_handler(event, context):
                 "status_msg": "بيانات الطلب غير صحيحة."
             })
 
-        action = body.get("action", "").strip()
+        action = str(body.get("action", "")).strip()
 
-        # -------------------------
+        # ==================================
         # REGISTER
-        # -------------------------
+        # ==================================
 
         if action == "register":
 
-            phone = normalize_phone(body.get("patient_phone"))
+            phone = normalize_phone(
+                body.get("patient_phone")
+            )
+
             pin = str(body.get("pin", "")).strip()
-            chat_id = str(body.get("caregiver_chat_id", "")).strip()
-            patient_name = str(body.get("patient_name", "")).strip()
+            chat_id = str(
+                body.get("caregiver_chat_id", "")
+            ).strip()
+
+            patient_name = str(
+                body.get("patient_name", "")
+            ).strip()
 
             if not phone.isdigit() or not 10 <= len(phone) <= 15:
                 return response(400, {
@@ -364,7 +640,10 @@ def lambda_handler(event, context):
                 if "ConditionalCheckFailedException" in str(error):
                     return response(409, {
                         "success": False,
-                        "status_msg": "هذا الرقم مسجل بالفعل. سجل الدخول بدلًا من إنشاء حساب جديد."
+                        "status_msg": (
+                            "هذا الرقم مسجل بالفعل. "
+                            "سجل الدخول بدلًا من إنشاء حساب جديد."
+                        )
                     })
                 raise
 
@@ -377,13 +656,16 @@ def lambda_handler(event, context):
                 "patient_name": patient_name
             })
 
-        # -------------------------
+        # ==================================
         # LOGIN
-        # -------------------------
+        # ==================================
 
         if action == "login":
 
-            phone = normalize_phone(body.get("patient_phone"))
+            phone = normalize_phone(
+                body.get("patient_phone")
+            )
+
             pin = str(body.get("pin", "")).strip()
 
             if not phone or not pin:
@@ -404,10 +686,15 @@ def lambda_handler(event, context):
             if not profile:
                 return response(401, {
                     "success": False,
-                    "status_msg": "رقم الهاتف أو كود الدخول غير صحيح."
+                    "status_msg": (
+                        "رقم الهاتف أو كود الدخول غير صحيح."
+                    )
                 })
 
-            calculated = hash_pin(pin, profile["pin_salt"])
+            calculated = hash_pin(
+                pin,
+                profile["pin_salt"]
+            )
 
             if not hmac.compare_digest(
                 calculated,
@@ -415,7 +702,9 @@ def lambda_handler(event, context):
             ):
                 return response(401, {
                     "success": False,
-                    "status_msg": "رقم الهاتف أو كود الدخول غير صحيح."
+                    "status_msg": (
+                        "رقم الهاتف أو كود الدخول غير صحيح."
+                    )
                 })
 
             token = make_token(
@@ -430,24 +719,27 @@ def lambda_handler(event, context):
                 "patient_name": profile.get("patient_name", "")
             })
 
-        # -------------------------
-        # All remaining actions require login
-        # -------------------------
+        # ==================================
+        # AUTHENTICATION FOR OTHER ACTIONS
+        # ==================================
 
         profile = get_authenticated_patient(event)
 
         if not profile:
             return response(401, {
                 "success": False,
-                "status_msg": "انتهت جلسة الدخول أو لم يتم تسجيل الدخول. سجل الدخول مرة أخرى."
+                "status_msg": (
+                    "انتهت جلسة الدخول أو لم يتم تسجيل الدخول. "
+                    "سجل الدخول مرة أخرى."
+                )
             })
 
         patient_id = profile["patient_id"]
         chat_id = profile.get("caregiver_chat_id")
 
-        # -------------------------
+        # ==================================
         # SAVE GLUCOSE READING
-        # -------------------------
+        # ==================================
 
         if action == "save_reading":
 
@@ -465,7 +757,9 @@ def lambda_handler(event, context):
                     "status_msg": "القراءة خارج النطاق المقبول."
                 })
 
-            meal_time = str(body.get("meal_time", "")).strip()
+            meal_time = str(
+                body.get("meal_time", "")
+            ).strip()
 
             advice, status = glucose_advice(level)
 
@@ -481,9 +775,15 @@ def lambda_handler(event, context):
 
             message = (
                 "🍬 حتة سكر - قراءة جديدة\n\n"
-                + "المريض: " + profile.get("patient_name", "مريض") + "\n"
-                + "القراءة: " + str(level) + " mg/dL\n"
-                + "التوقيت: " + (meal_time or "غير محدد") + "\n\n"
+                + "المريض: "
+                + profile.get("patient_name", "مريض")
+                + "\n"
+                + "القراءة: "
+                + str(level)
+                + " mg/dL\n"
+                + "التوقيت: "
+                + (meal_time or "غير محدد")
+                + "\n\n"
                 + advice
             )
 
@@ -501,9 +801,9 @@ def lambda_handler(event, context):
                 "reading": item
             })
 
-        # -------------------------
+        # ==================================
         # HISTORY
-        # -------------------------
+        # ==================================
 
         if action == "history":
 
@@ -518,9 +818,9 @@ def lambda_handler(event, context):
                 "summary": summary
             })
 
-        # -------------------------
+        # ==================================
         # SAVE HbA1c
-        # -------------------------
+        # ==================================
 
         if action == "save_hba1c":
 
@@ -552,36 +852,81 @@ def lambda_handler(event, context):
                 "record": item
             })
 
-        # -------------------------
-        # SAVE MEAL
-        # -------------------------
+        # ==================================
+        # SAVE MEAL + ANALYZE IMAGE
+        # ==================================
 
         if action == "save_meal":
 
-            description = str(
-                body.get("description", "")
+            image_base64 = body.get("image_base64")
+            media_type = str(
+                body.get("media_type", "image/jpeg")
             ).strip()
 
-            image_base64 = body.get("image_base64")
+            if not image_base64:
+                return response(400, {
+                    "success": False,
+                    "status_msg": "لم تصل صورة الوجبة. حاول اختيار الصورة مرة أخرى."
+                })
 
-            # Images are NOT stored or analyzed in this version.
-            # Only save a text record and notify the caregiver.
+            # Analyze the image.
+            analysis, image_bytes = analyze_food_image(
+                image_base64,
+                media_type
+            )
 
+            # Save the original image privately in S3.
+            image_key = store_food_image(
+                image_bytes,
+                patient_id,
+                media_type
+            )
+
+            carbs = analysis["estimated_carbs_g"]
+
+            # Save the analysis in DynamoDB.
             item = save_record(
                 patient_id,
                 "MEAL",
                 {
-                    "description": description,
-                    "image_attached": bool(image_base64)
+                    "description": analysis["description"],
+                    "food_name": analysis["food_name"],
+                    "estimated_carbs_g": (
+                        Decimal(str(carbs))
+                        if carbs is not None
+                        else None
+                    ),
+                    "uncertainty_note": analysis["uncertainty_note"],
+                    "image_attached": True,
+                    "image_key": image_key
                 }
             )
 
+            carbs_text = (
+                str(round(carbs, 1)) + " جرام تقريبًا"
+                if carbs is not None
+                else "تعذر تقديره من الصورة"
+            )
+
             message = (
-                "🍽️ حتة سكر - وجبة جديدة\n\n"
-                + "المريض: " + profile.get("patient_name", "مريض") + "\n"
-                + "الوصف: " + (description or "تم إرسال صورة وجبة.")
+                "🍽️ حتة سكر - تحليل وجبة جديدة\n\n"
+                + "المريض: "
+                + profile.get("patient_name", "مريض")
+                + "\n"
+                + "الوجبة: "
+                + analysis["food_name"]
+                + "\n"
+                + "الوصف: "
+                + analysis["description"]
+                + "\n"
+                + "الكربوهيدرات التقديرية: "
+                + carbs_text
                 + "\n\n"
-                + "تم تسجيل الوجبة، ولم يتم تحليل الصورة."
+                + "ملاحظة: "
+                + analysis["uncertainty_note"]
+                + "\n\n"
+                + "هذا تقدير آلي تقريبي من الصورة، "
+                + "ولا يُستخدم لحساب جرعة الأنسولين."
             )
 
             telegram_sent = send_telegram_message(
@@ -591,14 +936,18 @@ def lambda_handler(event, context):
 
             return response(200, {
                 "success": True,
-                "status_msg": "تم تسجيل الوجبة.",
+                "status_msg": (
+                    "تم تحليل صورة الوجبة وحفظ النتيجة. "
+                    "الكربوهيدرات تقديرية وليست قياسًا دقيقًا."
+                ),
                 "telegram_sent": telegram_sent,
+                "analysis": analysis,
                 "record": item
             })
 
-        # -------------------------
+        # ==================================
         # PROFILE
-        # -------------------------
+        # ==================================
 
         if action == "profile":
 
@@ -622,5 +971,7 @@ def lambda_handler(event, context):
 
         return response(500, {
             "success": False,
-            "status_msg": "حصل خطأ داخلي. راجع CloudWatch Logs."
+            "status_msg": (
+                "حصل خطأ داخلي. راجع CloudWatch Logs."
+            )
         })
